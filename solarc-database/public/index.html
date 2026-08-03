@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLARC Database Console — Project 3</title>
+<meta name="description" content="A live console for the SOLARC database — browse customers and their orders, backed by a real SQLite database with schema constraints.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 60 40" aria-hidden="true">
+        <path d="M4 30 Q 10 8, 30 8 Q 50 8, 56 26 Q 40 20, 4 30 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">SOLARC</span>
+      <span class="logo-tag">Database Console</span>
+    </div>
+    <div class="header-status">
+      <span class="status-dot" id="serverDot" aria-hidden="true"></span>
+      <span id="serverStatusText">Checking database…</span>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===================== INTRO ===================== -->
+  <section class="intro">
+    <div class="intro-inner">
+      <p class="eyebrow">Project 3 — Database Integration</p>
+      <h1>The vault behind SOLARC.</h1>
+      <p class="intro-sub">Project 2 kept data in memory — it vanished on every restart. This is real persistence: a SQLite database with an enforced schema, where Customers and Orders live in a genuine one-to-many relationship, protected by primary keys, foreign keys and constraints.</p>
+    </div>
+  </section>
+
+  <!-- ===================== SCHEMA DIAGRAM ===================== -->
+  <section class="schema" aria-label="Database schema">
+    <div class="section-head">
+      <p class="eyebrow">The Blueprint</p>
+      <h2>Schema at a glance</h2>
+    </div>
+    <div class="schema-diagram">
+      <div class="schema-table">
+        <div class="schema-table-head">customers</div>
+        <div class="schema-row"><span class="key-icon pk">PK</span><code>id</code><span>INTEGER</span></div>
+        <div class="schema-row"><code>name</code><span>TEXT NOT NULL</span></div>
+        <div class="schema-row"><code>email</code><span>TEXT UNIQUE NOT NULL</span></div>
+        <div class="schema-row"><code>created_at</code><span>TEXT</span></div>
+      </div>
+      <div class="schema-relation" aria-hidden="true">
+        <span>1</span>
+        <div class="relation-line"></div>
+        <span>∞</span>
+      </div>
+      <div class="schema-table">
+        <div class="schema-table-head">orders</div>
+        <div class="schema-row"><span class="key-icon pk">PK</span><code>id</code><span>INTEGER</span></div>
+        <div class="schema-row"><span class="key-icon fk">FK</span><code>customer_id</code><span>→ customers.id</span></div>
+        <div class="schema-row"><code>product_name</code><span>TEXT NOT NULL</span></div>
+        <div class="schema-row"><code>quantity</code><span>CHECK &gt; 0</span></div>
+        <div class="schema-row"><code>total_price</code><span>CHECK &ge; 0</span></div>
+        <div class="schema-row"><code>status</code><span>CHECK IN (...)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="workspace">
+
+    <!-- ===================== CUSTOMERS PANEL ===================== -->
+    <section class="panel" aria-label="Customers">
+      <div class="panel-head">
+        <h2>Customers</h2>
+        <button class="btn btn-ghost" id="refreshCustomersBtn">↻ Refresh</button>
+      </div>
+
+      <ul class="record-list" id="customerList">
+        <li class="loading-row">Loading customers…</li>
+      </ul>
+
+      <form id="createCustomerForm" class="api-form" novalidate>
+        <p class="form-title">Add a Customer <span class="method post">POST</span></p>
+        <label for="custName">Name</label>
+        <input type="text" id="custName" placeholder="e.g. Zainab Malik" required>
+        <label for="custEmail">Email</label>
+        <input type="email" id="custEmail" placeholder="e.g. zainab@email.com" required>
+        <button type="submit" class="btn btn-primary btn-block">Send POST Request</button>
+      </form>
+    </section>
+
+    <!-- ===================== ORDERS PANEL ===================== -->
+    <section class="panel" aria-label="Orders">
+      <div class="panel-head">
+        <h2>Orders</h2>
+        <button class="btn btn-ghost" id="refreshOrdersBtn">↻ Refresh</button>
+      </div>
+
+      <ul class="record-list" id="orderList">
+        <li class="loading-row">Loading orders…</li>
+      </ul>
+
+      <form id="createOrderForm" class="api-form" novalidate>
+        <p class="form-title">Add an Order <span class="method post">POST</span></p>
+        <label for="orderCustomer">Customer</label>
+        <select id="orderCustomer" required>
+          <option value="" disabled selected>Choose a customer</option>
+        </select>
+        <label for="orderProduct">Product</label>
+        <input type="text" id="orderProduct" placeholder="e.g. Momentum Sprint" required>
+        <div class="field-row">
+          <div>
+            <label for="orderQty">Qty</label>
+            <input type="number" id="orderQty" min="1" step="1" value="1" required>
+          </div>
+          <div>
+            <label for="orderPrice">Price</label>
+            <input type="number" id="orderPrice" min="0" step="1" placeholder="e.g. 135" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send POST Request</button>
+      </form>
+    </section>
+
+  </div>
+
+  <!-- ===================== RESPONSE VIEWER ===================== -->
+  <section class="response-viewer" aria-label="Live API response">
+    <div class="section-head">
+      <p class="eyebrow">Live Output</p>
+      <h2>Last database response</h2>
+    </div>
+    <div class="response-box">
+      <div class="response-meta">
+        <span class="status-badge" id="statusBadge">—</span>
+        <span id="responseRoute" class="response-route">No request sent yet</span>
+      </div>
+      <pre id="responseBody" class="response-body">Interact with the panels above — every request and its exact JSON response will appear here.</pre>
+    </div>
+  </section>
+
+  <!-- ===================== INTEGRITY NOTES ===================== -->
+  <section class="about">
+    <div class="about-inner">
+      <div class="about-copy">
+        <p class="eyebrow">Data Integrity</p>
+        <h2>The database is the final source of truth.</h2>
+        <p>Try registering a customer with an email that already exists — the database rejects it with a <code>409</code>, not just the app code. Try deleting a customer who still has orders — it's blocked with a <code>409</code> too, because the foreign key relationship must stay intact. Every write goes through parameterized queries, so no input is ever treated as executable SQL.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat"><span class="stat-num">SQLite</span><span class="stat-label">Real, persisted storage</span></div>
+        <div class="stat"><span class="stat-num">1:N</span><span class="stat-label">Customer → Orders</span></div>
+        <div class="stat"><span class="stat-num">0</span><span class="stat-label">Raw string queries</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>&copy; 2026 SOLARC. DecodeLabs Internship — Project 3: Database Integration.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

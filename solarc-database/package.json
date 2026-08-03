@@ -1,0 +1,14 @@
+{
+  "name": "solarc-database",
+  "version": "1.0.0",
+  "description": "SOLARC — Project 3: Database Integration (DecodeLabs Internship). Node.js core modules + built-in node:sqlite, zero external dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {},
+  "license": "ISC"
+}

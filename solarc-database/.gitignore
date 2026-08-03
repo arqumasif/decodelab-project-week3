@@ -1,0 +1,8 @@
+# The database file is generated automatically on first run.
+# Each environment should have its own local copy.
+solarc.db
+solarc.db-journal
+solarc.db-wal
+solarc.db-shm
+
+node_modules/
